@@ -53,7 +53,7 @@ class GraphIteratorNode(BaseNode):
 
         Returns:
             dict: The updated state with the output key c
-            ontaining the results of the graph instances.
+            containing the results of the graph instances.
 
         Raises:
             KeyError: If the input keys are not found in the state,
