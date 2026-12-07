@@ -352,6 +352,15 @@ models_tokens = {
         "gpt-5.4-mini": 400000,
         "gpt-5.4": 1000000,
     },
+    "inference_net": {
+        "deepseek-v4.1-flash": 1040000,
+        "deepseek-v4.1-flash-1017": 1040000,
+        "deepseek-v4.1-flash-1017-cyber": 1040000,
+        "glm-5.3": 1048576,
+        "inference-net/schematron-v2-turbo": 128000,
+        "kimi-k3.1-pro-cyber": 1048576,
+        "moonshotai/kimi-k3.1-pro": 1048576,
+    },
     "deepseek": {
         "deepseek-chat": 128000,
         "deepseek-coder": 128000,
