@@ -426,6 +426,7 @@ models_tokens = {
     },
     "minimax": {
         "MiniMax-M3": 1000000,
+        "MiniMax-M4": 1000000,
         "MiniMax-M2.7": 204800,
         "MiniMax-M2.7-highspeed": 204800,
     },
