@@ -118,9 +118,18 @@ def test_minimax_deprecated_models_removed(models_tokens):
 def test_minimax_token_limits(models_tokens):
     """MiniMax model token limits should match upstream documentation."""
     minimax_models = models_tokens["minimax"]
+    assert minimax_models["MiniMax-M4"] == 1000000
     assert minimax_models["MiniMax-M3"] == 1000000
     assert minimax_models["MiniMax-M2.7"] == 204800
     assert minimax_models["MiniMax-M2.7-highspeed"] == 204800
+
+
+def test_minimax_m4_costs(custom_callback_module, model_costs):
+    """Use M4 flat rates even when a request exceeds the M3 pricing cutoff."""
+    cost = custom_callback_module.get_token_cost_for_model
+    assert cost("MiniMax-M4", 750000) == pytest.approx(0.60)
+    assert cost("MiniMax-M4", 1000, is_completion=True) == pytest.approx(0.0031)
+    assert model_costs.MODEL_CACHE_COST_PER_1K_TOKENS["MiniMax-M4"]["read"] == 0.00005
 
 
 def test_minimax_m27_costs(model_costs):
