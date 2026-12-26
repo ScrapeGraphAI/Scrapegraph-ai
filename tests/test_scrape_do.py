@@ -27,7 +27,7 @@ def test_scrape_do_fetch_without_proxy():
 
         result = scrape_do_fetch(token, target_url, use_proxy=False)
 
-        expected_url = f"http://api.scrape.do?token={token}&url={encoded_url}"
+        expected_url = f"https://api.scrape.do?token={token}&url={encoded_url}"
         mock_get.assert_called_once_with(expected_url)
 
         assert result == expected_response
@@ -122,7 +122,7 @@ def test_scrape_do_fetch_without_proxy_custom_env():
             result = scrape_do_fetch(token, target_url, use_proxy=False)
 
             expected_url = (
-                f"http://custom.api.scrape.do?token={token}&url={encoded_url}"
+                f"https://custom.api.scrape.do?token={token}&url={encoded_url}"
             )
             mock_get.assert_called_once_with(expected_url)
             assert result == expected_response
@@ -222,7 +222,7 @@ def test_scrape_do_fetch_empty_token_without_proxy():
 
         result = scrape_do_fetch(token, target_url, use_proxy=False)
 
-        expected_url = f"http://api.scrape.do?token={token}&url={encoded_url}"
+        expected_url = f"https://api.scrape.do?token={token}&url={encoded_url}"
         mock_get.assert_called_once_with(expected_url)
         assert result == expected_response
 
@@ -280,6 +280,31 @@ def test_scrape_do_fetch_api_encoding_special_characters():
 
         result = scrape_do_fetch(token, target_url, use_proxy=False)
 
-        expected_url = f"http://api.scrape.do?token={token}&url={encoded_url}"
+        expected_url = f"https://api.scrape.do?token={token}&url={encoded_url}"
         mock_get.assert_called_once_with(expected_url)
         assert result == expected_response
+
+
+def test_scrape_do_fetch_api_custom_env_keeps_explicit_scheme():
+    """
+    Test that an explicit scheme in API_SCRAPE_DO_URL is respected.
+    """
+    with patch.dict("os.environ", {"API_SCRAPE_DO_URL": "http://localhost:8000"}):
+        with patch("requests.get") as mock_get:
+            scrape_do_fetch("test_token", "https://example.com")
+
+            encoded_url = urllib.parse.quote("https://example.com")
+            mock_get.assert_called_once_with(
+                f"http://localhost:8000?token=test_token&url={encoded_url}"
+            )
+
+
+def test_scrape_do_fetch_with_proxy_ca_bundle_keeps_verification():
+    """
+    Test that proxy mode verifies TLS when SCRAPE_DO_CA_BUNDLE is set.
+    """
+    with patch.dict("os.environ", {"SCRAPE_DO_CA_BUNDLE": "/certs/scrape-do.pem"}):
+        with patch("requests.get") as mock_get:
+            scrape_do_fetch("test_token", "https://example.com", use_proxy=True)
+
+            assert mock_get.call_args.kwargs["verify"] == "/certs/scrape-do.pem"
