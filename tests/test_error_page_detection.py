@@ -324,3 +324,11 @@ def test_state_is_unchanged_by_the_guard():
 
     assert state["parsed_doc"]
     assert "1865" in "".join(state["parsed_doc"])
+
+
+def test_parsed_content_preserves_quoted_token_markers() -> None:
+    node = ParseNode(input="doc", output=["chunks"], node_config={"chunk_size": 4096})
+    page = Document(page_content="<p>The tokenizer uses &lt;|endoftext|&gt;.</p>")
+    state = node.execute({"doc": [page]})
+
+    assert "<|endoftext|>" in "".join(state["chunks"])
