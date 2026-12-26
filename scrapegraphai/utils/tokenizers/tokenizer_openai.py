@@ -25,5 +25,5 @@ def num_tokens_openai(text: str) -> int:
 
     encoding = tiktoken.encoding_for_model("gpt-4o")
 
-    num_tokens = len(encoding.encode(text))
-    return num_tokens
+    # A page may quote a marker like <|endoftext|> as ordinary text.
+    return len(encoding.encode_ordinary(text))
