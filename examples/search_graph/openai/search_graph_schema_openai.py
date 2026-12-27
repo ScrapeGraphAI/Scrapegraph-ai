@@ -9,7 +9,7 @@ from dotenv import load_dotenv
 from pydantic import BaseModel, Field
 
 from scrapegraphai.graphs import SearchGraph
-from scrapegraphai.utils import convert_to_csv, convert_to_json, prettify_exec_info
+from scrapegraphai.utils import export_to_csv, export_to_json, prettify_exec_info
 
 load_dotenv()
 
@@ -34,7 +34,11 @@ class Dishes(BaseModel):
 openai_key = os.getenv("OPENAI_APIKEY")
 
 graph_config = {
-    "llm": {"api_key": openai_key, "model": "openai/gpt-4o"},
+    "llm": {
+        "api_key": openai_key,
+        "model": "openai/gpt-6-luna",
+        "model_tokens": 1050000,
+    },
     "max_results": 2,
     "verbose": True,
 }
@@ -58,5 +62,5 @@ graph_exec_info = search_graph.get_execution_info()
 print(prettify_exec_info(graph_exec_info))
 
 # Save to json and csv
-convert_to_csv(result, "result")
-convert_to_json(result, "result")
+export_to_csv(result["dishes"], "result.csv")
+export_to_json(result["dishes"], "result.json")
