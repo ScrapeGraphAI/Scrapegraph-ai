@@ -1,3 +1,5 @@
+from typing import cast
+
 import pytest
 from bs4 import BeautifulSoup
 
@@ -56,6 +58,31 @@ def test_cleanup_html_success():
     assert "http://example.com/image.jpg" in image_urls
     # Check that we got some output from the script extraction
     assert "JSON data from script" in script_content
+
+
+@pytest.mark.parametrize(
+    ("src", "expected"),
+    [
+        (
+            "images/http-logo.png",
+            "https://example.com/docs/images/http-logo.png",
+        ),
+        ("/images/https-logo.png", "https://example.com/images/https-logo.png"),
+        ("//http-cdn.example.com/logo.png", "https://http-cdn.example.com/logo.png"),
+        ("https://cdn.example.com/logo.png", "https://cdn.example.com/logo.png"),
+        ("http://cdn.example.com/logo.png", "http://cdn.example.com/logo.png"),
+        ("data:image/png;base64,aHR0cA==", "data:image/png;base64,aHR0cA=="),
+    ],
+)
+def test_cleanup_html_resolves_image_sources(src: str, expected: str) -> None:
+    html = f'<html><body><img src="{src}"></body></html>'
+
+    result = cast(
+        tuple[str, str, list[str], list[str], str],
+        cleanup_html(html, "https://example.com/docs/page.html"),
+    )
+
+    assert result[3] == [expected]
 
 
 def test_cleanup_html_no_body():

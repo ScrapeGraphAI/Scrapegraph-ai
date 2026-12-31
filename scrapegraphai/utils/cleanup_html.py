@@ -84,10 +84,7 @@ def cleanup_html(html_content: str, base_url: str) -> str:
     image_urls = []
     for image in images:
         if "src" in image.attrs:
-            if "http" not in image["src"]:
-                image_urls.append(urljoin(base_url, image["src"]))
-            else:
-                image_urls.append(image["src"])
+            image_urls.append(urljoin(base_url, image["src"]))
 
     body_content = soup.find("body")
     if body_content:
